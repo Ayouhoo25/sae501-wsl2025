@@ -1,0 +1,15 @@
+# Secrets : ne jamais commiter
+*.key
+*.pem
+*.p12
+*.pfx
+*.ovpn
+*.kdbx
+.env
+secrets/
+**/private/
+# Fichiers temporaires
+*.swp
+*~
+.DS_Store
+Thumbs.db
