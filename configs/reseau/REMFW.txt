@@ -1,0 +1,8 @@
+! ============================================================
+! SAÉ 501 – Groupe 4 – REMFW
+! Responsable :
+! Version     : v0 (squelette)
+! Date        : 2026-12-07
+! Coller ici la sortie de "show running-config".
+! Remplacer chaque mot de passe ou clé par <SECRET> avant le commit.
+! ============================================================
