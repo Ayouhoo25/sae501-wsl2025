@@ -1,8 +1,111 @@
 ! ============================================================
-! SAÉ 501 – Groupe 4 – WANRTR
-! Responsable :
-! Version     : v0 (squelette)
-! Date        : 2026-12-07
-! Coller ici la sortie de "show running-config".
-! Remplacer chaque mot de passe ou clé par <SECRET> avant le commit.
+! SAÉ 501 – Groupe 4 (N = 4) – WANRTR (Cisco 1941)
+! Responsables : Mathéo, Ayoub, Amine
+! Version     : v1 (brouillon OSPF/BGP, à valider sur GNS3 puis sur le matériel)
+! Date        : 2026-12-08
+! Partie routage : VRF INET / MAN, OSPF aire 4 (VRF MAN), BGP AS 65430 (VRF INET)
+! <SECRET> = mot de passe du sujet, à remplacer au collage (jamais commité).
 ! ============================================================
+vrf definition INET
+ rd 65430:1
+ address-family ipv4
+ exit-address-family
+!
+vrf definition MAN
+ rd 65430:2
+ address-family ipv4
+ exit-address-family
+!
+interface GigabitEthernet0/0
+ description Vers EDGE1 Gi0/0 (trunk dot1Q 13/14)
+ no ip address
+ no shutdown
+!
+interface GigabitEthernet0/0.13
+ description MAN vers EDGE1
+ encapsulation dot1Q 13
+ vrf forwarding MAN
+ ip address 10.4.254.130 255.255.255.252
+ ip ospf network point-to-point
+ ip ospf message-digest-key 1 md5 <SECRET>
+!
+interface GigabitEthernet0/0.14
+ description INET vers EDGE1
+ encapsulation dot1Q 14
+ vrf forwarding INET
+ ip address 91.4.222.98 255.255.255.252
+!
+interface GigabitEthernet0/1
+ description Vers EDGE2 Gi0/0 (trunk dot1Q 15/16)
+ no ip address
+ no shutdown
+!
+interface GigabitEthernet0/1.15
+ description MAN vers EDGE2
+ encapsulation dot1Q 15
+ vrf forwarding MAN
+ ip address 10.4.254.134 255.255.255.252
+ ip ospf network point-to-point
+ ip ospf message-digest-key 1 md5 <SECRET>
+ ip ospf cost 100
+!
+interface GigabitEthernet0/1.16
+ description INET vers EDGE2
+ encapsulation dot1Q 16
+ vrf forwarding INET
+ ip address 31.4.126.14 255.255.255.252
+!
+interface GigabitEthernet0/2
+ description MAN vers REMFW Gi1
+ vrf forwarding MAN
+ ip address 10.116.4.14 255.255.255.240
+ ip ospf network point-to-point
+ ip ospf message-digest-key 1 md5 <SECRET>
+ no shutdown
+!
+interface GigabitEthernet0/3
+ description LAN Internet 8.8.4.0/24
+ vrf forwarding INET
+ ip address 8.8.4.254 255.255.255.0
+ no shutdown
+!
+router ospf 2 vrf MAN
+ router-id 4.0.0.30
+ capability vrf-lite
+ area 4 authentication message-digest
+ passive-interface default
+ no passive-interface GigabitEthernet0/0.13
+ no passive-interface GigabitEthernet0/1.15
+ no passive-interface GigabitEthernet0/2
+ network 10.4.254.128 0.0.0.3 area 4
+ network 10.4.254.132 0.0.0.3 area 4
+ network 10.116.4.0 0.0.0.15 area 4
+!
+router bgp 65430
+ bgp router-id 4.0.0.30
+ bgp log-neighbor-changes
+ !
+ address-family ipv4 vrf INET
+  network 8.8.4.0 mask 255.255.255.0
+  network 91.4.222.96 mask 255.255.255.252
+  network 31.4.126.12 mask 255.255.255.252
+  neighbor 91.4.222.97 remote-as 65416
+  neighbor 91.4.222.97 description eBGP EDGE1
+  neighbor 91.4.222.97 activate
+  neighbor 91.4.222.97 default-originate
+  neighbor 31.4.126.13 remote-as 65416
+  neighbor 31.4.126.13 description eBGP EDGE2
+  neighbor 31.4.126.13 activate
+  neighbor 31.4.126.13 default-originate
+ exit-address-family
+!
+event manager applet REENABLE-MAN
+ event syslog pattern "Interface GigabitEthernet0/2, changed state to administratively down"
+ action 1.0 cli command "enable"
+ action 2.0 cli command "configure terminal"
+ action 3.0 cli command "interface GigabitEthernet0/2"
+ action 4.0 cli command "no shutdown"
+ action 5.0 cli command "end"
+ action 6.0 syslog msg "Interface have been re-enabled automatically due to down status"
+!
+end

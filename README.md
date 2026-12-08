@@ -40,19 +40,19 @@ L'entreprise fictive WSL2025 relie trois sites :
 
 | Équipement | Rôle | Responsable | Fichier | Version | État |
 |---|---|---|---|---|---|
-| WANRTR | Routeur fournisseur (VRF INET/MAN) | Amine | [configs/reseau/WANRTR.txt](configs/reseau/WANRTR.txt) | v0 | ⬜ À faire |
-| EDGE1 | Routeur de bordure HQ | Amine / Ayoub | [configs/reseau/EDGE1.txt](configs/reseau/EDGE1.txt) | v0 | ⬜ À faire |
-| EDGE2 | Routeur de bordure HQ | Amine / Ayoub | [configs/reseau/EDGE2.txt](configs/reseau/EDGE2.txt) | v0 | ⬜ À faire |
-| CORESW1 | Cœur L3 | Amélia / Mathéo / Ayoub | [configs/reseau/CORESW1.txt](configs/reseau/CORESW1.txt) | v0 | ⬜ À faire |
-| CORESW2 | Cœur L3 | Amélia / Mathéo / Ayoub | [configs/reseau/CORESW2.txt](configs/reseau/CORESW2.txt) | v0 | ⬜ À faire |
-| ACCSW1 | Accès | Amélia / Mathéo | [configs/reseau/ACCSW1.txt](configs/reseau/ACCSW1.txt) | v0 | ⬜ À faire |
-| ACCSW2 | Accès | Amélia / Mathéo | [configs/reseau/ACCSW2.txt](configs/reseau/ACCSW2.txt) | v0 | ⬜ À faire |
-| REMFW | Pare-feu Remote (ISR1000) |  | [configs/reseau/REMFW.txt](configs/reseau/REMFW.txt) | v0 | ⬜ À faire |
+| WANRTR | Routeur fournisseur (VRF INET/MAN) | Mathéo, Ayoub, Amine | [configs/reseau/WANRTR.txt](configs/reseau/WANRTR.txt) | v1 (brouillon OSPF/BGP) | 🟨 En cours |
+| EDGE1 | Routeur de bordure HQ | Mathéo, Ayoub, Amine | [configs/reseau/EDGE1.txt](configs/reseau/EDGE1.txt) | v1 (brouillon OSPF/BGP) | 🟨 En cours |
+| EDGE2 | Routeur de bordure HQ | Mathéo, Ayoub, Amine | [configs/reseau/EDGE2.txt](configs/reseau/EDGE2.txt) | v1 (brouillon OSPF/BGP) | 🟨 En cours |
+| CORESW1 | Cœur L3 | Amélia, Mathéo, Ayoub | [configs/reseau/CORESW1.txt](configs/reseau/CORESW1.txt) | v0 (simulé sous Packet Tracer) | 🟨 En cours |
+| CORESW2 | Cœur L3 | Amélia, Mathéo, Ayoub | [configs/reseau/CORESW2.txt](configs/reseau/CORESW2.txt) | v0 (simulé sous Packet Tracer) | 🟨 En cours |
+| ACCSW1 | Accès | Amélia, Mathéo | [configs/reseau/ACCSW1.txt](configs/reseau/ACCSW1.txt) | v0 (simulé sous Packet Tracer) | 🟨 En cours |
+| ACCSW2 | Accès | Amélia, Mathéo | [configs/reseau/ACCSW2.txt](configs/reseau/ACCSW2.txt) | v0 (simulé sous Packet Tracer) | 🟨 En cours |
+| REMFW | Pare-feu Remote (ISR1000) | Mathéo | [configs/reseau/REMFW.txt](configs/reseau/REMFW.txt) | v1 (OSPF seulement) | 🟨 En cours |
 | DNSSRV | DNS public + Root CA |  | [configs/linux/DNSSRV](configs/linux/DNSSRV) | v0 | ⬜ À faire |
 | INETSRV | Web HA + FTPS |  | [configs/linux/INETSRV](configs/linux/INETSRV) | v0 | ⬜ À faire |
 | HQINFRASRV | DHCP, VPN, stockage |  | [configs/linux/HQINFRASRV](configs/linux/HQINFRASRV) | v0 | ⬜ À faire |
 | HQMAILSRV | Mail, webmail |  | [configs/linux/HQMAILSRV](configs/linux/HQMAILSRV) | v0 | ⬜ À faire |
-| HQFW | Pare-feu DMZ | Aya | [configs/linux/HQFW](configs/linux/HQFW) | v0 | ⬜ À faire |
+| HQFW | Pare-feu DMZ | Amélia, Aya | [configs/linux/HQFW](configs/linux/HQFW) | v0 | 🟨 En cours |
 | SUPSRV | Supervision |  | [configs/linux/SUPSRV](configs/linux/SUPSRV) | v0 | ⬜ À faire |
 | DCWSL | Racine de forêt wsl2025.org |  | [configs/windows/DCWSL](configs/windows/DCWSL) | v0 | ⬜ À faire |
 | HQDCSRV | AD hq, ADCS, GPO |  | [configs/windows/HQDCSRV](configs/windows/HQDCSRV) | v0 | ⬜ À faire |
@@ -61,6 +61,22 @@ L'entreprise fictive WSL2025 relie trois sites :
 | REMINFRASRV | Tolérance de panne Remote |  | [configs/windows/REMINFRASRV](configs/windows/REMINFRASRV) | v0 | ⬜ À faire |
 
 Légende : ⬜ À faire · 🟨 En cours · 🟦 En test · ✅ Validé
+
+## Avancement (mis à jour le 08/12/2026)
+
+| Jalon | Sujet | Responsable | État |
+|---|---|---|---|
+| 1 | Carte mentale | Amine | ✅ Rendu |
+| 2 | Kanban Vikunja | Ayoub | ✅ Rendu |
+| 3 | Gantt Vikunja | Ayoub | 🟨 Dépôt quotidien |
+| 4 | Dashboard des configurations | Ayoub | 🟨 Mis à jour en continu |
+| 5 | Plan d'adressage IP + DNS + VLAN | Amine, Mathéo, Ayoub | ✅ Rendu |
+| 7 | Simulation VLAN (Packet Tracer) | Amélia | ✅ Fait |
+| 8 | Simulation OSPF/BGP (GNS3) | Amélia | 🟨 En cours |
+| 12 | OSPF/BGP sur les routeurs | Mathéo, Ayoub, Amine | 🟨 En cours |
+| 13–14 | HSRP cœurs et EDGE | Mathéo, Ayoub | 🟨 En cours |
+| 16 | Accès DMZ | Amélia, Aya | 🟨 En cours |
+| — | Proxmox (sites Internet et Remote) | Mathéo | 🟨 En cours |
 
 ## Organisation du dépôt
 

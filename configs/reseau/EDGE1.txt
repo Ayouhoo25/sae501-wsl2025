@@ -1,8 +1,98 @@
 ! ============================================================
-! SAÉ 501 – Groupe 4 – EDGE1
-! Responsable :
-! Version     : v0 (squelette)
-! Date        : 2026-12-07
-! Coller ici la sortie de "show running-config".
-! Remplacer chaque mot de passe ou clé par <SECRET> avant le commit.
+! SAÉ 501 – Groupe 4 (N = 4) – EDGE1 (Cisco 1941/2901)
+! Responsables : Mathéo, Ayoub, Amine
+! Version     : v1 (brouillon OSPF/BGP, à valider sur GNS3 puis sur le matériel)
+! Date        : 2026-12-08
+! Partie routage : OSPF aire 4 (MAN), BGP AS 65416, route statique vers le LAN.
+! HSRP du VLAN 30 (jalon 14) et NAT (jalon 15) : à ajouter.
+! <SECRET> = mot de passe du sujet, à remplacer au collage (jamais commité).
 ! ============================================================
+interface GigabitEthernet0/0
+ description Vers WANRTR Gi0/0 (trunk dot1Q 13/14)
+ no ip address
+ no shutdown
+!
+interface GigabitEthernet0/0.13
+ description MAN vers WANRTR (VRF MAN)
+ encapsulation dot1Q 13
+ ip address 10.4.254.129 255.255.255.252
+ ip ospf network point-to-point
+ ip ospf message-digest-key 1 md5 <SECRET>
+!
+interface GigabitEthernet0/0.14
+ description INET vers WANRTR (VRF INET)
+ encapsulation dot1Q 14
+ ip address 91.4.222.97 255.255.255.252
+!
+interface GigabitEthernet0/1
+ description Vers CORESW1 Gi0/0 (trunk 30,100,300)
+ no ip address
+ no shutdown
+!
+interface GigabitEthernet0/1.100
+ description Transit vers CORESW1 (VLAN 100)
+ encapsulation dot1Q 100
+ ip address 10.4.254.2 255.255.255.252
+!
+interface GigabitEthernet0/1.300
+ description Lien EDGE1 <-> EDGE2 (iBGP + OSPF)
+ encapsulation dot1Q 300
+ ip address 10.4.254.9 255.255.255.252
+ ip ospf network point-to-point
+ ip ospf message-digest-key 1 md5 <SECRET>
+!
+interface GigabitEthernet0/1.30
+ description VLAN 30 DMZ publique (HSRP : jalon 14)
+ encapsulation dot1Q 30
+ ip address 217.4.160.4 255.255.255.248
+!
+interface Loopback0
+ description Plage PI 191.4.157.32/28
+ ip address 191.4.157.33 255.255.255.255
+!
+ip route 10.4.0.0 255.255.0.0 10.4.254.1 name LAN-HQ
+ip route 191.4.157.32 255.255.255.240 Null0 name PI-BGP
+!
+ip prefix-list PL-LAN seq 5 permit 10.4.0.0/16
+!
+route-map RM-STATIC-OSPF permit 10
+ match ip address prefix-list PL-LAN
+!
+route-map RM-NO-EXT deny 10
+ match route-type external
+route-map RM-NO-EXT permit 20
+!
+! Sortie Internet prioritaire par EDGE1 (local-preference)
+route-map RM-LOCPREF permit 10
+ set local-preference 200
+!
+router ospf 1
+ router-id 4.0.0.1
+ area 4 authentication message-digest
+ passive-interface default
+ no passive-interface GigabitEthernet0/0.13
+ no passive-interface GigabitEthernet0/1.300
+ network 10.4.254.128 0.0.0.3 area 4
+ network 10.4.254.8 0.0.0.3 area 4
+ redistribute static subnets metric 20 route-map RM-STATIC-OSPF
+ default-information originate metric 20
+ distribute-list route-map RM-NO-EXT in
+!
+router bgp 65416
+ bgp router-id 4.0.0.1
+ bgp log-neighbor-changes
+ neighbor 91.4.222.98 remote-as 65430
+ neighbor 91.4.222.98 description eBGP WANRTR (AS 65430)
+ neighbor 10.4.254.10 remote-as 65416
+ neighbor 10.4.254.10 description iBGP EDGE2
+ !
+ address-family ipv4
+  network 191.4.157.32 mask 255.255.255.240
+  network 217.4.160.0 mask 255.255.255.248
+  neighbor 91.4.222.98 activate
+  neighbor 91.4.222.98 route-map RM-LOCPREF in
+  neighbor 10.4.254.10 activate
+  neighbor 10.4.254.10 next-hop-self
+ exit-address-family
+!
+end

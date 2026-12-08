@@ -1,8 +1,30 @@
 ! ============================================================
-! SAÉ 501 – Groupe 4 – REMFW
-! Responsable :
-! Version     : v0 (squelette)
-! Date        : 2026-12-07
-! Coller ici la sortie de "show running-config".
-! Remplacer chaque mot de passe ou clé par <SECRET> avant le commit.
+! SAÉ 501 – Groupe 4 (N = 4) – REMFW (ISR1000 virtuel)
+! Responsable : Mathéo
+! Version     : v1 (partie OSPF seulement ; ACL de filtrage : jalon 48)
+! Date        : 2026-12-08
+! <SECRET> = mot de passe du sujet, à remplacer au collage (jamais commité).
 ! ============================================================
+interface GigabitEthernet1
+ description MAN vers WANRTR Gi0/2
+ ip address 10.116.4.1 255.255.255.240
+ ip ospf network point-to-point
+ ip ospf message-digest-key 1 md5 <SECRET>
+ no shutdown
+!
+interface GigabitEthernet2
+ description LAN Remote 10.4.100.0/24
+ ip address 10.4.100.254 255.255.255.0
+ no shutdown
+!
+ip route 0.0.0.0 0.0.0.0 10.116.4.14
+!
+router ospf 1
+ router-id 4.0.0.100
+ area 4 authentication message-digest
+ passive-interface default
+ no passive-interface GigabitEthernet1
+ network 10.116.4.0 0.0.0.15 area 4
+ network 10.4.100.0 0.0.0.255 area 4
+!
+end
